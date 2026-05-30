@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's Your Spending Personality?</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1a2744;
+    --teal: #0F6E56;
+    --teal-mid: #1D9E75;
+    --amber: #BA7517;
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-hover: rgba(0,0,0,0.2);
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --text-faint: #999;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .hdr {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-top: 0.5rem;
+  }
+  .hdr-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+  .hdr h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .hdr p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* Progress */
+  .progress-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 1.5rem;
+  }
+  .pip {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(0,0,0,0.1);
+    transition: background 0.3s;
+  }
+  .pip.done { background: var(--navy); }
+
+  /* Question cards */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .q-card.answered { border-color: rgba(26,39,68,0.3); }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .q-num {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  .q-tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 20px;
+    background: #f0ede8;
+    color: var(--text-muted);
+  }
+
+  .q-text {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+
+  /* Options */
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    cursor: pointer;
+    background: var(--surface);
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt:last-child { margin-bottom: 0; }
+  .opt:hover { background: #f7f6f3; border-color: var(--border-hover); }
+  .opt:active { transform: scale(0.99); }
+
+  .opt.sel-A { background: #eaeff8; border-color: var(--navy); }
+  .opt.sel-B { background: #e0f4ee; border-color: var(--teal); }
+  .opt.sel-C { background: #faf0dc; border-color: var(--amber); }
+
+  .opt-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    background: #f0ede8;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .opt.sel-A .opt-letter { background: var(--navy); color: #fff; }
+  .opt.sel-B .opt-letter { background: var(--teal); color: #fff; }
+  .opt.sel-C .opt-letter { background: var(--amber); color: #fff; }
+
+  .opt-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+    padding-top: 2px;
+  }
+
+  /* CTA */
+  .cta-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: opacity 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cta-btn:disabled { opacity: 0.3; cursor: default; }
+  .cta-btn:not(:disabled):hover { opacity: 0.88; }
+  .cta-btn:not(:disabled):active { transform: scale(0.99); }
+
+  /* Result */
+  .result {
+    display: none;
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-top: 1rem;
+    border: 1px solid transparent;
+  }
+  .result.show { display: block; }
+
+  .r-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    opacity: 0.6;
+  }
+  .r-name {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+
+  .tally-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .tally-pill {
+    flex: 1;
+    text-align: center;
+    padding: 10px 4px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tally-pill .count {
+    font-size: 22px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .spectrum-wrap { margin-bottom: 1.25rem; }
+  .spectrum-track {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(0,0,0,0.1);
+    overflow: visible;
+  }
+  .spectrum-fill {
+    position: absolute;
+    height: 6px;
+    border-radius: 3px;
+    left: 0;
+  }
+  .spectrum-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2.5px solid var(--navy);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    transition: left 0.5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .spectrum-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  .r-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+
+  .discuss-box {
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .discuss-box h3 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  .discuss-box ul {
+    padding-left: 1.1rem;
+  }
+  .discuss-box li {
+    font-size: 13px;
+    line-height: 1.65;
+    margin-bottom: 6px;
+  }
+  .discuss-box li:last-child { margin-bottom: 0; }
+
+  .reset-btn {
+    display: block;
+    margin: 1rem auto 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 11px;
+    color: var(--text-faint);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hdr">
+    <div class="hdr-eyebrow">Lee Family · Finances Session 2</div>
+    <h1>What's your spending personality?</h1>
+    <p>5 scenarios · inspired by Rick, Cryder & Loewenstein (2008)</p>
+  </header>
+
+  <div class="progress-row" id="progress">
+    <div class="pip" id="pip-0"></div>
+    <div class="pip" id="pip-1"></div>
+    <div class="pip" id="pip-2"></div>
+    <div class="pip" id="pip-3"></div>
+    <div class="pip" id="pip-4"></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-card" id="qc-0">
+    <div class="q-meta">
+      <span class="q-num">1 of 5</span>
+      <span class="q-tag">The sale</span>
+    </div>
+    <div class="q-text">You see a jacket you've been eyeing. It's 40% off — today only. You don't <em>need</em> it, but you've wanted it.</div>
+    <div class="opt" data-q="0" data-v="A">
+      <div class="opt-letter">A</div>
+      <div class="opt-text">I pass. It's still money going out, deal or no deal.</div>
+    </div>
+    <div class="opt" data-q="0" data-v="B">
+      <div class="opt-letter">B</div>
+      <div class="opt-text">I buy it — it's a good price for something I actually like.</div>
+    </div>
+    <div class="opt" data-q="0" data-v="C">
+      <div class="opt-letter">C</div>
+      <div class="opt-text">I buy it, and start looking at what else is on sale while I'm here.</div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card" id="qc-1">
+    <div class="q-meta">
+      <span class="q-num">2 of 5</span>
+      <span class="q-tag">The restaurant bill</span>
+    </div>
+    <div class="q-text">You're at dinner with friends. The bill gets split evenly, but you ordered the cheapest thing on the menu.</div>
+    <div class="opt" data-q="1" data-v="A">
+      <div class="opt-letter">A</div>
+      <div class="opt-text">I'm quietly annoyed — I'll probably mention that I should pay less.</div>
+    </div>
+    <div class="opt" data-q="1" data-v="B">
+      <div class="opt-letter">B</div>
+      <div class="opt-text">A little bothered, but I'll pay it to keep things easy.</div>
+    </div>
+    <div class="opt" data-q="1" data-v="C">
+      <div class="opt-letter">C</div>
+      <div class="opt-text">Fine — it's not worth the awkwardness, and I enjoy the time with people.</div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card" id="qc-2">
+    <div class="q-meta">
+      <span class="q-num">3 of 5</span>
+      <span class="q-tag">The windfall</span>
+    </div>
+    <div class="q-text">You get $500 unexpectedly — a bonus, a gift, a refund. Your first instinct:</div>
+    <div class="opt" data-q="2" data-v="A">
+      <div class="opt-letter">A</div>
+      <div class="opt-text">Put it away before I'm tempted to spend it.</div>
+    </div>
+    <div class="opt" data-q="2" data-v="B">
+      <div class="opt-letter">B</div>
+      <div class="opt-text">Split it — some saved, some for something I've been putting off.</div>
+    </div>
+    <div class="opt" data-q="2" data-v="C">
+      <div class="opt-letter">C</div>
+      <div class="opt-text">This is the universe telling me to buy that thing I've been wanting.</div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card" id="qc-3">
+    <div class="q-meta">
+      <span class="q-num">4 of 5</span>
+      <span class="q-tag">The upgrade</span>
+    </div>
+    <div class="q-text">You're booking a flight. For $80 more you get real legroom and early boarding.</div>
+    <div class="opt" data-q="3" data-v="A">
+      <div class="opt-letter">A</div>
+      <div class="opt-text">I book basic — $80 is $80, I'll survive the flight.</div>
+    </div>
+    <div class="opt" data-q="3" data-v="B">
+      <div class="opt-letter">B</div>
+      <div class="opt-text">Depends on the trip — I'd pay it for a long flight, not a short one.</div>
+    </div>
+    <div class="opt" data-q="3" data-v="C">
+      <div class="opt-letter">C</div>
+      <div class="opt-text">I pay without much thought. Comfort is worth it.</div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card" id="qc-4">
+    <div class="q-meta">
+      <span class="q-num">5 of 5</span>
+      <span class="q-tag">The regret</span>
+    </div>
+    <div class="q-text">Think back on money decisions from the last year. What do you regret more?</div>
+    <div class="opt" data-q="4" data-v="A">
+      <div class="opt-letter">A</div>
+      <div class="opt-text">Things I bought that I didn't really need.</div>
+    </div>
+    <div class="opt" data-q="4" data-v="B">
+      <div class="opt-letter">B</div>
+      <div class="opt-text">Honestly, it's pretty even — a few of both.</div>
+    </div>
+    <div class="opt" data-q="4" data-v="C">
+      <div class="opt-letter">C</div>
+      <div class="opt-text">Things I <em>didn't</em> buy or experiences I skipped to save money.</div>
+    </div>
+  </div>
+
+  <button class="cta-btn" id="cta" disabled>See my result →</button>
+
+  <!-- Result -->
+  <div class="result" id="result">
+    <div class="r-eyebrow" id="r-eyebrow">Your spending personality</div>
+    <div class="r-name" id="r-name"></div>
+    <div class="tally-row" id="r-tally"></div>
+    <div class="spectrum-wrap">
+      <div class="spectrum-track">
+        <div class="spectrum-fill" id="r-fill"></div>
+        <div class="spectrum-marker" id="r-marker"></div>
+      </div>
+      <div class="spectrum-labels">
+        <span>Tightwad</span>
+        <span>Unconflicted</span>
+        <span>Spendthrift</span>
+      </div>
+    </div>
+    <div class="r-desc" id="r-desc"></div>
+    <div class="discuss-box" id="discuss-box">
+      <h3 id="discuss-heading">To think about</h3>
+      <ul id="r-qs"></ul>
+    </div>
+    <button class="reset-btn" id="reset">↩ Retake quiz</button>
+  </div>
+
+  <footer class="footer">
+    Based on Rick, Cryder & Loewenstein (2008)<br>
+    "Tightwads and Spendthrifts" · Journal of Consumer Research
+  </footer>
+
+</div>
+
+<script>
+const answers = [null, null, null, null, null];
+
+const types = {
+  A: {
+    name: 'Tightwad',
+    bg: '#e8edf5',
+    nameColor: '#1a2744',
+    bodyColor: '#1a2744',
+    tallyWinBg: '#1a2744',
+    tallyWinColor: '#fff',
+    tallyBg: '#cdd5e8',
+    tallyColor: '#1a2744',
+    fillColor: '#1a2744',
+    markerPct: 12,
+    markerBorder: '#1a2744',
+    desc: "You feel real anticipatory pain when money leaves your hands — even when you can afford it and it's the right call. This keeps savings high and debt low, which is genuinely good. The blind spot: under-investing in experiences, relationships, and quality-of-life improvements that would actually be worth it. The goal isn't to spend more — it's to spend without the brakes on when you should.",
+    qs: [
+      "What's one thing you've delayed buying that would actually improve your life?",
+      "Is your hesitation protecting you — or just costing you differently?",
+      "What would 'spending well' look like for someone with your instincts?"
+    ]
+  },
+  B: {
+    name: 'Unconflicted',
+    bg: '#e0f4ee',
+    nameColor: '#085041',
+    bodyColor: '#085041',
+    tallyWinBg: '#085041',
+    tallyWinColor: '#fff',
+    tallyBg: '#b8e6d5',
+    tallyColor: '#085041',
+    fillColor: '#1D9E75',
+    markerPct: 50,
+    markerBorder: '#085041',
+    desc: "Your spending instincts are well-calibrated. You feel appropriate friction — enough to pause on bad purchases, not so much that you avoid good ones. This is the sweet spot the research points to. The challenge is staying here as income grows: lifestyle inflation is gradual and almost invisible. The question isn't where you are now, but whether your instincts will hold as the numbers get bigger.",
+    qs: [
+      "What spending decisions are you most confident about? What makes them feel right?",
+      "Where do you feel the most uncertainty about whether to spend or save?",
+      "As your income grows, what guardrails will you keep in place?"
+    ]
+  },
+  C: {
+    name: 'Spendthrift',
+    bg: '#faf0dc',
+    nameColor: '#7a4a0a',
+    bodyColor: '#7a4a0a',
+    tallyWinBg: '#ba7517',
+    tallyWinColor: '#fff',
+    tallyBg: '#f5d79a',
+    tallyColor: '#7a4a0a',
+    fillColor: '#ba7517',
+    markerPct: 88,
+    markerBorder: '#ba7517',
+    desc: "You feel too little 'pain of paying' — money flows easily, which makes life enjoyable in the moment. You're present-focused, generous, and rarely paralyzed by decisions. The risk is that spending happens before saving does, and future-you pays the price. The fix isn't willpower — it's systems. Automate savings before you see the money, add deliberate friction (waiting periods, cash instead of card), and let the system do the discipline for you.",
+    qs: [
+      "What's a recent purchase you regret? What would have changed that decision?",
+      "If your savings were automated first, how would your spending feel different?",
+      "What's the difference between spending that energizes you and spending that just happens?"
+    ]
+  }
+};
+
+function getWinner() {
+  const counts = { A: 0, B: 0, C: 0 };
+  answers.forEach(v => { if (v) counts[v]++; });
+  if (counts.A > counts.B && counts.A > counts.C) return ['A', counts];
+  if (counts.C > counts.A && counts.C > counts.B) return ['C', counts];
+  return ['B', counts];
+}
+
+document.querySelectorAll('.opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const q = parseInt(opt.dataset.q);
+    const v = opt.dataset.v;
+    answers[q] = v;
+    document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(o => {
+      o.className = 'opt';
+    });
+    opt.classList.add('sel-' + v);
+    document.getElementById('pip-' + q).classList.add('done');
+    document.getElementById('qc-' + q).classList.add('answered');
+    document.getElementById('cta').disabled = answers.some(a => a === null);
+  });
+});
+
+document.getElementById('cta').addEventListener('click', () => {
+  const [type, counts] = getWinner();
+  const t = types[type];
+
+  const res = document.getElementById('result');
+  res.style.background = t.bg;
+  res.style.borderColor = 'transparent';
+
+  document.getElementById('r-eyebrow').style.color = t.nameColor;
+  document.getElementById('r-name').textContent = t.name;
+  document.getElementById('r-name').style.color = t.nameColor;
+  document.getElementById('r-desc').textContent = t.desc;
+  document.getElementById('r-desc').style.color = t.bodyColor;
+
+  const tallyRow = document.getElementById('r-tally');
+  tallyRow.innerHTML = '';
+  ['A', 'B', 'C'].forEach(k => {
+    const labels = { A: 'Tightwad', B: 'Unconflicted', C: 'Spendthrift' };
+    const isWin = k === type;
+    const pill = document.createElement('div');
+    pill.className = 'tally-pill';
+    pill.style.background = isWin ? types[k].tallyWinBg : types[k].tallyBg;
+    pill.style.color = isWin ? types[k].tallyWinColor : types[k].tallyColor;
+    pill.innerHTML = `<span class="count">${counts[k]}</span>${labels[k]}`;
+    tallyRow.appendChild(pill);
+  });
+
+  document.getElementById('r-fill').style.background = t.fillColor;
+  document.getElementById('r-fill').style.width = t.markerPct + '%';
+  document.getElementById('r-marker').style.left = t.markerPct + '%';
+  document.getElementById('r-marker').style.borderColor = t.markerBorder;
+
+  const ql = document.getElementById('r-qs');
+  ql.innerHTML = '';
+  t.qs.forEach(q => {
+    const li = document.createElement('li');
+    li.textContent = q;
+    li.style.color = t.bodyColor;
+    ql.appendChild(li);
+  });
+  document.getElementById('discuss-heading').style.color = t.nameColor;
+
+  res.classList.add('show');
+  setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  answers.fill(null);
+  document.querySelectorAll('.opt').forEach(o => o.className = 'opt');
+  document.querySelectorAll('.pip').forEach(p => p.classList.remove('done'));
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('answered'));
+  document.getElementById('cta').disabled = true;
+  document.getElementById('result').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
